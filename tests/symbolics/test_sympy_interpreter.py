@@ -479,6 +479,11 @@ def test_fn_overrides_works_as_expected():
         ([sympify(3) / 2, 2], 2),
         ([4 / sympify(5), 0], 4 / sympify(5)),
         ([sympify("1/5"), sympify("6/7"), sympify("10/7")], sympify("10/7")),
+        ([2, log(10, 2)], log(10, 2)),
+        ([5, log(10, 2)], 5),
+        ([sqrt(2), Rational(7, 5)], sqrt(2)),
+        ([5, log2(10)], 5),
+        ([2, log2(10)], log2(10)),
     ],
 )
 def test_custom_max_evaluates_if_some_inputs_are_rationals(args, expected_max):
