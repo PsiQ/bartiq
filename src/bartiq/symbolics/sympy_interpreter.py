@@ -16,7 +16,6 @@ import warnings
 from typing import Any, Callable
 
 from sympy import (
-    Float,
     Function,
     Heaviside,
     Integer,
@@ -25,7 +24,6 @@ from sympy import (
     Mod,
     Number,
     Product,
-    Rational,
     Sum,
     Symbol,
     acos,
@@ -222,8 +220,14 @@ class Max(Function):
             return sympy_constants.NegativeInfinity
         elif len(args) == 1:
             return args[0]
-        elif all(isinstance(n, (Integer, Float, Rational)) for n in args):
-            return max(args)
+        elif all(n.is_number and n.is_real is not False for n in args):
+            # is_real is None for some numeric functions (e.g. log2(10));
+            # max() still compares those, and raises for NaN, which we
+            # leave unevaluated.
+            try:
+                return max(args)
+            except TypeError:
+                return None
 
 
 SPECIAL_FUNCS = {
