@@ -214,6 +214,20 @@ def test_custom_sequence_is_correct(unit_cost, count):
     pytest.approx(numeric_prod, evaluated_routine.resources["success_rate"].value)
 
 
+def test_custom_sequence_with_symbolic_count_can_be_evaluated():
+    routine = _routine_with_repetition(
+        {
+            "count": "k",
+            "sequence": {"type": "custom", "term_expression": "it**2 + 1", "iterator_symbol": "it"},
+        }
+    )
+
+    compiled = compile_routine(routine).routine
+    evaluated = evaluate(compiled, {"k": 4, "unit_T": 2, "unit_prob": 1}).routine
+
+    assert evaluated.resources["T"].value == 2 * sum(i**2 + 1 for i in range(4))
+
+
 @pytest.mark.parametrize("sum_none,prod_none", ((True, True), (False, True), (True, False), (False, False)))
 def test_closed_form_sequence_works_when_sum_and_prod_unspecified(sum_none, prod_none):
     repetition_dict = {

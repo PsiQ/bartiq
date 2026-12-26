@@ -142,6 +142,10 @@ def _attempt_numeric_evaluation(expr: Expr) -> TExpr[Expr]:
     Raises:
         TypeError: If the expression cannot be rounded.
     """
+    # N can fail on sums with symbolic bounds before round can detect a symbolic expression.
+    if isinstance(expr, Expr) and expr.free_symbols:
+        return expr
+
     try:
         value = N(expr).round(n=NUM_DIGITS_PRECISION)
     except TypeError as e:
